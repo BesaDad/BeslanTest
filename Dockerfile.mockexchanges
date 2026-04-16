@@ -1,0 +1,14 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+COPY Directory.Build.props Directory.Packages.props global.json MarketDataAggregation.sln ./
+COPY src/MarketData.MockExchanges/MarketData.MockExchanges.csproj src/MarketData.MockExchanges/
+RUN dotnet restore src/MarketData.MockExchanges/MarketData.MockExchanges.csproj
+
+COPY src/ src/
+RUN dotnet publish src/MarketData.MockExchanges/MarketData.MockExchanges.csproj -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+WORKDIR /app
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "MarketData.MockExchanges.dll"]

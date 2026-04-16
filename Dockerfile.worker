@@ -1,0 +1,17 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+COPY Directory.Build.props Directory.Packages.props global.json MarketDataAggregation.sln ./
+COPY src/MarketData.Domain/MarketData.Domain.csproj src/MarketData.Domain/
+COPY src/MarketData.Application/MarketData.Application.csproj src/MarketData.Application/
+COPY src/MarketData.Infrastructure/MarketData.Infrastructure.csproj src/MarketData.Infrastructure/
+COPY src/MarketData.Worker/MarketData.Worker.csproj src/MarketData.Worker/
+RUN dotnet restore src/MarketData.Worker/MarketData.Worker.csproj
+
+COPY src/ src/
+RUN dotnet publish src/MarketData.Worker/MarketData.Worker.csproj -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/runtime:8.0 AS runtime
+WORKDIR /app
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "MarketData.Worker.dll"]

@@ -1,0 +1,17 @@
+/.dotnet/
+/.downloads/
+/.tools/
+/.vendor/
+/.idea/
+/.vscode/
+/artifacts/
+**/bin/
+**/obj/
+/TestResults/
+/.DS_Store
+*.user
+*.suo
+*.swp
+*.tmp
+*.log
+coverage.cobertura.xml

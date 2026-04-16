@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MarketData.Domain\MarketData.Domain.csproj" />
+    <ProjectReference Include="..\..\src\MarketData.Application\MarketData.Application.csproj" />
+    <ProjectReference Include="..\..\src\MarketData.Infrastructure\MarketData.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\MarketData.Worker\MarketData.Worker.csproj" />
+  </ItemGroup>
+
+</Project>

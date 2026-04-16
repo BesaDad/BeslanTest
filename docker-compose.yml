@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: market_data
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d market_data"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  mock-exchanges:
+    build:
+      context: .
+      dockerfile: Dockerfile.mockexchanges
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+    ports:
+      - "8080:8080"
+
+  aggregator:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mock-exchanges:
+        condition: service_started
+    environment:
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=market_data;Username=postgres;Password=postgres
+      MarketData__Sources__0__Source: ex-a
+      MarketData__Sources__0__Uri: ws://mock-exchanges:8080/ws/ex-a
+      MarketData__Sources__1__Source: ex-b
+      MarketData__Sources__1__Uri: ws://mock-exchanges:8080/ws/ex-b
+      MarketData__Sources__2__Source: ex-c
+      MarketData__Sources__2__Uri: ws://mock-exchanges:8080/ws/ex-c
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
